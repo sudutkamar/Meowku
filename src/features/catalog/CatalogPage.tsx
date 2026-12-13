@@ -58,9 +58,11 @@ export function CatalogPage({ household }: { household: Household }) {
         {items.data?.length ? <div className="data-list">{items.data.map((item) => <div className="data-row" key={item.id}>
           <div className="row-icon"><ShoppingBag size={21} aria-hidden="true" /></div>
           <div><b>{item.name}</b><small>{item.category || 'Kategori lain'} · Stok: {Number(item.stock_quantity ?? 0).toLocaleString('id-ID')} {item.stock_unit || 'unit'}{Number(item.minimum_stock ?? 0) > 0 ? ` · Minimum ${Number(item.minimum_stock).toLocaleString('id-ID')} ${item.stock_unit || 'unit'}` : ''}{Number(item.minimum_stock ?? 0) > 0 && Number(item.stock_quantity ?? 0) <= Number(item.minimum_stock) ? ' · Stok rendah' : ''}{item.notes ? ` · ${item.notes}` : ''}</small></div>
-          <button type="button" className="secondary" onClick={() => openStock(item)}><SlidersHorizontal size={15} /> Stok</button>
-          <button type="button" className="secondary" onClick={() => { setEditing(item.id); setForm({ name: item.name, category: item.category, notes: item.notes, stock_unit: item.stock_unit, minimum_stock: Number(item.minimum_stock ?? 0) }); }}>Edit</button>
-          <ConfirmActionButton className="row-action" label="Arsipkan" title="Arsipkan item katalog?" description={`Item “${item.name}” akan disembunyikan dari daftar aktif. Data histori tetap aman.`} confirmLabel="Arsipkan item" pending={archive.isPending} onConfirm={() => archive.mutate(item.id)} />
+          <div className="row-actions">
+            <button type="button" className="secondary" onClick={() => openStock(item)}><SlidersHorizontal size={15} /> Stok</button>
+            <button type="button" className="secondary" onClick={() => { setEditing(item.id); setForm({ name: item.name, category: item.category, notes: item.notes, stock_unit: item.stock_unit, minimum_stock: Number(item.minimum_stock ?? 0) }); }}>Edit</button>
+            <ConfirmActionButton className="row-action" label="Arsipkan" title="Arsipkan item katalog?" description={`Item “${item.name}” akan disembunyikan dari daftar aktif. Data histori tetap aman.`} confirmLabel="Arsipkan item" pending={archive.isPending} onConfirm={() => archive.mutate(item.id)} />
+          </div>
         </div>)}</div> : <div className="empty"><span><Archive size={34} aria-hidden="true" /></span><h2>Belum ada item katalog</h2><p>Tambahkan kebutuhan pertama household ini.</p></div>}
         <p className="field-hint"><Plus size={14} /> Stok masuk dan <Minus size={14} /> stok terpakai tercatat sebagai transaksi dan tidak boleh menghasilkan saldo negatif.</p>
       </div>

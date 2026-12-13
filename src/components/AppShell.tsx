@@ -261,6 +261,9 @@ function ShellContent({
           )}
           <span>{isEnglish ? "Collapse" : "Ciutkan"}</span>
         </button>
+        <button type="button" className="logout mobile-only mobile-drawer-logout" onClick={() => { setMobileOpen(false); onSignOut(); }}>
+          {isEnglish ? "Sign out" : "Keluar"}
+        </button>
       </aside>
       {mobileOpen && (
         <button

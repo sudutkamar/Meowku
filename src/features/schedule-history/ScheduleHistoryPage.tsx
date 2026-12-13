@@ -106,7 +106,7 @@ export function ScheduleHistoryPage({ household }: { household: Household }) {
   const completedCount = filteredOccurrences.filter((item) => Boolean(item.completed_at)).length;
 
   return <section className="entity-page schedule-history-page">
-    <PageHeader eyebrow="MEOWKU / JADWAL SAYA" title="Jadwal saya" description={`Pantau pembagian dan penyelesaian tugas di rumah · ${today}`} />
+    <PageHeader eyebrow="JADWAL SAYA" title="Jadwal saya" description={`Pantau pembagian dan penyelesaian tugas di rumah · ${today}`} />
     <section className="panel schedule-history-panel">
       <div className="section-heading"><div><p className="eyebrow">CHECKLIST OPERASIONAL</p><h2>Jadwal perawatan</h2></div><span className="date-label">Zona waktu {timezone}</span></div>
       <div className="schedule-history-controls"><div className="schedule-filter-tabs" role="tablist" aria-label="Rentang jadwal saya">{filters.map((item) => <button key={item.value} type="button" role="tab" aria-selected={filter === item.value} className={filter === item.value ? 'active' : ''} onClick={() => setFilter(item.value)}>{item.label}</button>)}</div><label className="schedule-category-filter">Kategori<select value={category} onChange={(event) => setCategory(event.target.value)}>{categoryFilters.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></label></div>
