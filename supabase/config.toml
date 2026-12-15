@@ -231,6 +231,10 @@ otp_expiry = 3600
 subject = "Konfirmasi email Meowku"
 content_path = "./supabase/templates/confirm-email.html"
 
+[auth.email.template.recovery]
+subject = "Atur ulang password Meowku"
+content_path = "./supabase/templates/recovery.html"
+
 [auth.email.template.invite]
 subject = "Undangan bergabung ke Meowku"
 content_path = "./supabase/templates/invite.html"

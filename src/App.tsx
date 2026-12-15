@@ -26,7 +26,7 @@ function AuthenticatedApp({ email, household, households, displayName }: { email
 }
 
 export function App() {
-  const { session, loading } = useCurrentSession();
+  const { session, loading, isPasswordRecovery } = useCurrentSession();
   const households = useCurrentHouseholds(session?.user.id);
   const invitationIdFromUrl = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('invitation');
   const preferredHouseholdId = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('household');
@@ -41,7 +41,7 @@ export function App() {
   const invitationId = invitationIdFromUrl ?? (isInvitationEntryPath && !preferredHouseholdId && !households.isLoading && !households.data?.length ? invitationIdFromMetadata : null);
   if (!supabaseConfigured) return <SetupRequired />;
   if (loading) return <PageSkeleton />;
-  if (session && new URLSearchParams(window.location.hash.replace(/^#/, '')).get('type') === 'recovery') return <PasswordRecoveryPage />;
+  if (session && isPasswordRecovery) return <PasswordRecoveryPage />;
   if (!session) return <Suspense fallback={<PageSkeleton />}><AuthPage /></Suspense>;
   if (invitationId) return <InvitationPage invitationId={invitationId} userId={session.user.id} userEmail={session.user.email ?? ''} />;
   if (households.isLoading) return <PageSkeleton />;

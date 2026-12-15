@@ -53,6 +53,21 @@ test('local Supabase sends confirmation email through the Meowku template', () =
   assert.match(config, /templates\/confirm-email\.html/);
 });
 
+test('password recovery requires confirmation and handles the recovery event', () => {
+  const page = read('src/features/auth/PasswordRecoveryPage.tsx');
+  const session = read('src/features/auth/useCurrentSession.ts');
+  const app = read('src/App.tsx');
+  const config = read('supabase/config.toml');
+  assert.match(page, /auth\.updateUser\(\{ password \}\)/);
+  assert.match(page, /Konfirmasi password belum sama/);
+  assert.match(page, /Ulangi password/);
+  assert.match(page, /Kembali ke masuk/);
+  assert.match(session, /PASSWORD_RECOVERY/);
+  assert.match(app, /isPasswordRecovery/);
+  assert.match(config, /auth\.email\.template\.recovery/);
+  assert.match(config, /templates\/recovery\.html/);
+});
+
 test('onboarding submits household name and timezone to the database', () => {
   const source = read('src/features/onboarding/useOnboarding.ts');
   assert.match(source, /householdName/);

@@ -68,3 +68,27 @@ Audit lanjutan menemukan sumber scroll kosong yang tersisa: pseudo-element dekor
 Status follow-up: PASS untuk sumber overflow dekoratif dan verifikasi session safety.
 
 Final verification after decorative-boundary fix: `npm run typecheck` PASS, `npm run lint` PASS, `npm test` PASS (192 test), dan `npm run build` PASS (1840 module).
+
+## Follow-up — Password recovery flow dan email (2026-12-15)
+
+- `PasswordRecoveryPage` sekarang meminta `Password baru` dan `Ulangi password`, memvalidasi minimal 6 karakter serta kecocokan kedua input, menyediakan toggle visibility, dan menampilkan status sukses sebelum pengguna kembali ke login.
+- Session recovery dideteksi melalui event Supabase `PASSWORD_RECOVERY` dengan fallback hash recovery; alur tidak lagi hanya bergantung pada parsing URL.
+- Menambahkan template `supabase/templates/recovery.html` dan konfigurasi local `auth.email.template.recovery` dengan subject serta CTA Meowku.
+- Menambahkan regression tests untuk flow recovery dan template email.
+
+Verifikasi: `npm run typecheck` PASS, `npm run lint` PASS, `npm test` PASS (194 test), `npm run build` PASS (1840 module). Visual QA recovery membutuhkan recovery session/token nyata; tidak ada token atau password yang dibuat/dimasukkan selama QA.
+
+Status fase: PASS untuk implementasi kode, template local, contract tests, typecheck, lint, dan build. Hosted Supabase template masih memerlukan konfigurasi Dashboard sesuai langkah handoff.
+
+## Follow-up — Redesign visual email recovery (2026-12-15)
+
+Template `supabase/templates/recovery.html` diperbarui agar email reset terlihat seperti komunikasi produk yang rapi, bukan email default:
+
+- Header brand dipusatkan dengan logo Meowku, label produk, dan ruang napas yang konsisten.
+- Hierarki diperjelas melalui kicker `PEMULIHAN AKUN`, judul singkat, paragraf pengantar, dan CTA orange dengan kontras tinggi.
+- Catatan keamanan dipindahkan ke callout yang lebih mudah dipindai; fallback URL tetap tersedia dan dapat dibungkus pada layar kecil.
+- Footer diberi pemisah dan copy keamanan yang lebih tenang; struktur tabel dan inline CSS dipertahankan agar kompatibel dengan klien email.
+
+Verifikasi setelah redesign: `npm test` PASS (194 test), `npm run typecheck` PASS, `npm run lint` PASS, dan `npm run build` PASS (1840 module). Visual preview di Gmail belum dijalankan karena membutuhkan email recovery nyata; template sudah memakai `{{ .ConfirmationURL }}` dan lolos contract test.
+
+Status follow-up: PASS untuk implementasi template dan regression checks; BLOCKED untuk preview Gmail langsung sampai template dipasang pada Supabase Dashboard/local SMTP.
