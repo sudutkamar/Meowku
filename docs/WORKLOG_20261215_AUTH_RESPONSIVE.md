@@ -105,3 +105,13 @@ Versi sebelumnya masih terlalu dekoratif. Template recovery kemudian dirombak me
 Verifikasi: `npm test` PASS (194 test), `npm run lint` PASS, dan `git diff --check` tidak menemukan whitespace error. Preview Gmail langsung tetap belum dijalankan karena membutuhkan pengiriman email recovery nyata.
 
 Status follow-up: PASS untuk template dan regression test; BLOCKED untuk preview provider sampai template dipasang pada Supabase Dashboard/local SMTP.
+
+## Follow-up — Perbaikan asset logo email (2026-12-15)
+
+Preview Supabase menampilkan alt text `Logo` karena template menunjuk ke URL `.png`, sedangkan asset publik yang dipakai aplikasi dan service worker tersedia sebagai `.webp`. Semua template Auth (`recovery`, `invite`, dan `confirm-email`) sekarang memakai:
+
+`https://meowku.panda-12b.workers.dev/UI/Meowku_Logo_Kucing_Jam_Transparent.webp`
+
+Pengecekan read-only ke URL tersebut mengembalikan `200` dengan `Content-Type: image/webp`. Contract test juga dikunci ke asset `.webp` yang benar.
+
+Status follow-up: PASS untuk asset path dan contract test. Template hosted tetap perlu disimpan ulang di Supabase Dashboard agar preview mengambil versi terbaru.
