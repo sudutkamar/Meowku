@@ -92,3 +92,16 @@ Template `supabase/templates/recovery.html` diperbarui agar email reset terlihat
 Verifikasi setelah redesign: `npm test` PASS (194 test), `npm run typecheck` PASS, `npm run lint` PASS, dan `npm run build` PASS (1840 module). Visual preview di Gmail belum dijalankan karena membutuhkan email recovery nyata; template sudah memakai `{{ .ConfirmationURL }}` dan lolos contract test.
 
 Status follow-up: PASS untuk implementasi template dan regression checks; BLOCKED untuk preview Gmail langsung sampai template dipasang pada Supabase Dashboard/local SMTP.
+
+## Follow-up — Simplifikasi visual email recovery (2026-12-15)
+
+Versi sebelumnya masih terlalu dekoratif. Template recovery kemudian dirombak menjadi komposisi email yang lebih tenang dan mudah dipindai:
+
+- Header putih dengan logo kecil, identitas Meowku, dan garis aksen orange; tidak ada panel cokelat besar atau ornamen berlebih.
+- Konten utama rata kiri dengan satu judul, satu CTA, dan spacing yang konsisten.
+- Pesan keamanan dibuat sebagai baris informasi sederhana; fallback URL dipisahkan dalam panel netral agar tidak mengganggu CTA.
+- Lebar tabel fluid, padding aman untuk layar kecil, seluruh warna dan typography tetap inline untuk kompatibilitas email client.
+
+Verifikasi: `npm test` PASS (194 test), `npm run lint` PASS, dan `git diff --check` tidak menemukan whitespace error. Preview Gmail langsung tetap belum dijalankan karena membutuhkan pengiriman email recovery nyata.
+
+Status follow-up: PASS untuk template dan regression test; BLOCKED untuk preview provider sampai template dipasang pada Supabase Dashboard/local SMTP.
