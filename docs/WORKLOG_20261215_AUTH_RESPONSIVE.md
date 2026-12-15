@@ -115,3 +115,11 @@ Preview Supabase menampilkan alt text `Logo` karena template menunjuk ke URL `.p
 Pengecekan read-only ke URL tersebut mengembalikan `200` dengan `Content-Type: image/webp`. Contract test juga dikunci ke asset `.webp` yang benar.
 
 Status follow-up: PASS untuk asset path dan contract test. Template hosted tetap perlu disimpan ulang di Supabase Dashboard agar preview mengambil versi terbaru.
+
+## Follow-up — Recovery mengikuti template confirm email (2026-12-15)
+
+Markup `recovery.html` disamakan dengan struktur `confirm-email.html` yang sudah menjadi acuan tampilan: card 560px, border-top orange, logo langsung 76×76 di bagian atas, pola spacing, CTA, fallback URL, dan footer yang sama. Hanya judul, copy keamanan, serta tujuan CTA yang tetap khusus reset password.
+
+Verifikasi: `npm test` PASS (194 test), `npm run lint` PASS, dan `git diff --check` tidak menemukan whitespace error.
+
+Status follow-up: PASS untuk penyamaan markup dan regression test. Setelah menempelkan template terbaru ke Supabase Dashboard, preview recovery akan memakai pola logo yang sama dengan confirm email.
