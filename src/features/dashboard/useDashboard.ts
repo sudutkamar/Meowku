@@ -48,7 +48,7 @@ export function useDashboard(householdId?: string, timezone = 'Asia/Jakarta') {
         supabase.from('cats').select('id, name, age_months, breed, photo_url').eq('household_id', householdId).eq('is_active', true).order('name'),
         supabase.from('litter_boxes').select('id, name, status, location').eq('household_id', householdId).eq('is_active', true).order('name'),
         supabase.from('schedules').select('id, title, category, custom_category').eq('household_id', householdId).eq('is_active', true).eq('status', 'active'),
-        supabase.from('schedule_occurrences').select('id, schedule_id, target_key, slot_id, scheduled_at, completed_at, archived_at, schedules!inner(title, category, custom_category, is_active), schedule_slots(label, local_time)').eq('household_id', householdId).eq('local_date', today).is('archived_at', null).eq('schedules.is_active', true).order('scheduled_at'),
+        (supabase.rpc as unknown as (fn: string, args: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string } | null }>)('household_schedule_occurrences', { requested_household_id: householdId, from_date: today, to_date: today }),
         supabase.from('schedule_targets').select('target_key, cat_id, litter_box_id, schedules!inner(household_id)').eq('schedules.household_id', householdId).eq('is_active', true),
         supabase.from('cat_vaccinations').select('cat_id, vaccine_name, next_due_at').eq('household_id', householdId).not('next_due_at', 'is', null).order('next_due_at'),
         // Dashboard hanya menampilkan preview singkat; histori lengkap tetap di halaman Histori.
@@ -56,13 +56,14 @@ export function useDashboard(householdId?: string, timezone = 'Asia/Jakarta') {
       ]);
       const failed = [cats, litterBoxes, schedules, occurrences, targets, vaccinations, activity].find((result) => result.error);
       if (failed?.error) throw toDatabaseError(failed.error);
+      if (!Array.isArray(occurrences.data)) throw new Error('Respons jadwal tidak valid.');
       const catMap = new Map((cats.data ?? []).map((cat) => [cat.id, cat.name]));
       const boxMap = new Map((litterBoxes.data ?? []).map((box) => [box.id, box.name]));
       const targetMap = new Map((targets.data ?? []).map((target) => [target.target_key, target.cat_id ? catMap.get(target.cat_id) ?? 'Kucing' : target.litter_box_id ? boxMap.get(target.litter_box_id) ?? 'Litter box' : 'Household']));
       const targetCatMap = new Map((targets.data ?? []).map((target) => [target.target_key, target.cat_id ?? null]));
       const scheduleById = new Map((schedules.data ?? []).map((schedule) => [schedule.id, schedule]));
       const now = Date.now();
-      const todayOccurrences = (occurrences.data ?? []).map((occurrence) => {
+      const todayOccurrences = (occurrences.data as Array<{ id: string; schedule_id: string; target_key: string; slot_id: string; scheduled_at: string; completed_at: string | null; archived_at: string | null; schedules?: { title: string; category: string; custom_category: string | null } | null; schedule_slots?: { label?: string } | null }>).map((occurrence) => {
         const row = occurrence as typeof occurrence & { schedule_slots?: { label?: string } | null };
         const completed = Boolean(row.completed_at);
         return { ...row, schedules: scheduleById.get(row.schedule_id) ?? null, slotLabel: row.schedule_slots?.label ?? 'Slot', targetLabel: targetMap.get(row.target_key) ?? row.target_key, status: completed ? 'completed' : new Date(row.scheduled_at).getTime() < now ? 'missed' : 'pending' } as DashboardOccurrence;

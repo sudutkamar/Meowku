@@ -116,10 +116,32 @@ test('mobile shell protects narrow viewports and short screens', () => {
 });
 
 test('auth hero keeps readable foreground colors after theme overrides', () => {
-  const css = readFileSync('src/responsive-polish.css', 'utf8');
+  const css = readFileSync('src/auth-polish.css', 'utf8');
   assert.match(css, /\.auth-page \.auth-hero h2\s*\{[\s\S]*color: #fff7f1/);
   assert.match(css, /\.auth-page \.auth-hero \.auth-hero-copy\s*\{[\s\S]*color: #f1d6c5/);
   assert.match(css, /\.auth-page \.auth-hero \.auth-hero-points\s*\{[\s\S]*color: #ffe6d5/);
+  assert.match(css, /\.auth-page \.auth-hero \.auth-brand strong[\s\S]*color: #fff8f2/);
+  assert.match(css, /\.auth-page \.auth-hero \.auth-hero-note small[\s\S]*color: #f1cdb8/);
+});
+
+test('auth login keeps touch-friendly controls and narrow-screen safeguards', () => {
+  const source = readFileSync('src/features/auth/AuthPage.tsx', 'utf8');
+  const css = readFileSync('src/auth-polish.css', 'utf8');
+  assert.match(source, /auth-password-toggle/);
+  assert.match(source, /showPassword \? 'text' : 'password'/);
+  assert.match(source, /auth-compact-actions/);
+  assert.match(css, /\.auth-page\s*\{[\s\S]*overflow-x: hidden/);
+  assert.match(css, /\.auth-input-wrap input\s*\{[\s\S]*min-width: 0/);
+  assert.match(css, /@media \(max-width: 560px\)[\s\S]*\.auth-card\s*\{[\s\S]*padding:/);
+});
+
+test('desktop auth shell reserves compact viewport padding while mobile can scroll', () => {
+  const css = readFileSync('src/auth-polish.css', 'utf8');
+  assert.match(css, /\.auth-page::before\s*\{[\s\S]*bottom: clamp\(24px, 5vw, 84px\)/);
+  assert.match(css, /\.auth-page::after\s*\{[\s\S]*top: clamp\(24px, 5vw, 84px\)/);
+  assert.match(css, /@media \(min-width: 1101px\)[\s\S]*\.auth-page\s*\{[\s\S]*padding-block: clamp\(14px, 2vw, 28px\)/);
+  assert.match(css, /@media \(min-width: 1101px\)[\s\S]*body:has\(\.auth-page\)\s*\{[\s\S]*overflow-y: hidden/);
+  assert.match(css, /@media \(max-width: 1100px\)[\s\S]*\.auth-page\s*\{[\s\S]*overflow-y: auto/);
 });
 
 test('mobile date fields explicitly open the native picker', () => {

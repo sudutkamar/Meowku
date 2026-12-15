@@ -59,8 +59,10 @@ test('pause, resume, update, archive, and delete enforce lifecycle protections',
 
 test('dashboard excludes archived occurrences and inactive schedules', () => {
   const source = read('src/features/dashboard/useDashboard.ts');
-  assert.match(source, /is\('archived_at', null\)/);
-  assert.match(source, /schedules.*is_active|is_active.*schedules/s);
+  const rotationRpc = read('supabase/migrations/20261105000100_dynamic_rotation_assignee.sql');
+  assert.match(source, /household_schedule_occurrences/);
+  assert.match(rotationRpc, /o\.archived_at is null/);
+  assert.match(rotationRpc, /join public\.schedules s[\s\S]*s\.is_active[\s\S]*s\.status = 'active'/);
 });
 
 test('database types expose slots, rules, lifecycle RPCs, and slot identity', () => {

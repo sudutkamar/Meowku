@@ -13,7 +13,7 @@ test('dashboard has a dedicated page and household-scoped query hook', () => {
   assert.match(hook, /from\(['"]cats['"]\)/);
   assert.match(hook, /from\(['"]litter_boxes['"]\)/);
   assert.match(hook, /from\(['"]schedules['"]\)/);
-  assert.match(hook, /from\(['"]schedule_occurrences['"]\)/);
+  assert.match(hook, /household_schedule_occurrences/);
   assert.match(hook, /from\(['"]audit_events['"]\)/);
   assert.match(hook, /household_id/);
   assert.doesNotMatch(hook, /localStorage/);
